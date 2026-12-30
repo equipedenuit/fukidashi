@@ -29,12 +29,11 @@
   .a { white-space: pre-line; margin-top: 4px; color: var(--ink); }
   .wait { color: var(--soft); font-size: 15px; }
   .err { color: #ffb4a8; font-size: 15px; }
-  .pills { flex: none; display: flex; flex-wrap: wrap; padding: 4px 16px 0 8px; border-top: 1px solid var(--quiet); }
   .pill { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; font: 500 14.5px/1 inherit; font-family: inherit; background: var(--quiet); color: var(--ink); }
   .pill:disabled { background: #24221e; color: #8b867c; }
   form { flex: none; display: flex; padding: 12px 16px 16px; }
-  /* Margins, not gap: an e-reader's WebView can be too old for it. */
-  .pills .pill { margin: 8px 0 0 8px; }
+  #ask { border-top: 1px solid var(--quiet); }
+  /* A margin, not gap: an e-reader's WebView can be too old for it. */
   form .pill { margin-left: 8px; }
   input { flex: 1; min-width: 0; height: 44px; padding: 0 18px; border: 0; border-radius: 22px; outline: 0; background: #24221e; color: var(--ink); font: inherit; font-size: 15px; }
   input::placeholder { color: var(--soft); }
@@ -74,11 +73,6 @@
     <p id="setup" class="wait" hidden></p>
     <label id="einkrow" class="switch" hidden><span>E-ink mode</span><input type="checkbox" id="eink"></label>
   </div>
-<div class="pills" id="more" hidden>
-  <button class="pill" data-kind="gist">Gist</button>
-  <button class="pill" data-kind="breakdown">Break it down</button>
-  <button class="pill" data-kind="nuance">Nuance</button>
-</div>
 <form id="ask" hidden><input id="question" placeholder="Ask about this line" aria-label="Question" enterkeyhint="send" autocomplete="off"><button class="pill main">Ask</button></form>
 <form id="keyform" hidden><input id="key" type="password" placeholder="OpenRouter API key" aria-label="OpenRouter API key" autocomplete="off"><button class="pill main">Save</button></form>
 </section>

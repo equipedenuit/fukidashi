@@ -10,16 +10,6 @@ const SYSTEM =
 /** How hard the model thinks (billed, though never shown): a translation needs next to none. */
 const TRANSLATING = "minimal";
 const EXPLAINING = "low";
-const MORE = {
-  gist: "Give me just the gist of the line: the important part of what it says, in a sentence or two.",
-  breakdown:
-    "Break the line down for me: every word, particle and ending in it, in order, one per line, each as " +
-    '"part (reading): what it is and does", with the reading in hiragana for words with kanji. Trace each ' +
-    "conjugated form back to its dictionary form, step by step. Keep it under 200 words.",
-  nuance:
-    "Tell me why the line is put the way it is: its tone, how polite or casual it is, and anything cultural in " +
-    "how it’s said. Keep it under 120 words.",
-};
 
 /** On an e-reader: each answer is shown once, whole, as every refresh of the screen is slow. */
 const eink = Native.eink();
@@ -27,9 +17,9 @@ document.documentElement.classList.toggle("eink", eink);
 
 const line = Native.selected().split(/\s*\n\s*/).join(" ");
 const context = `I’m reading in Japanese.\n\nThe line:\n<line>${line}</line>\n\n`;
-/** What's been answered about the line: its translation, its notes, and the buttons' answers. */
-let kept = { tr: "", notes: "", more: {} };
-/** The questions typed and buttons pressed, with their answers. */
+/** What's been answered about the line: its translation and its notes. */
+let kept = { tr: "", notes: "" };
+/** The questions asked, with their answers. */
 const thread = [];
 let busy = false;
 
@@ -91,26 +81,21 @@ async function explain() {
 /** The line and its explanation, for a question about them. */
 const explained = () => `${context}You explained the line to me like this:\n<explanation>\n${kept.tr}\n${kept.notes}\n</explanation>\n\n`;
 
-async function askMore(label, kind) {
+async function askQuestion(question) {
   if (busy) return;
-  const item = { q: label, a: "", kind };
-  const earlier = thread.filter((t) => t.a && !t.kind)
+  const earlier = thread.filter((t) => t.a)
     .map((t) => `I then asked:\n<question>${t.q}</question>\nYou answered:\n<answer>\n${t.a}\n</answer>\n\n`).join("");
+  const item = { q: question, a: "" };
   thread.push(item);
-  const q = add($("thread"), "p", "q", label);
+  const q = add($("thread"), "p", "q", question);
   const a = add($("thread"), "p", "a wait", "Asking…");
   const show = (text) => { if (text) { say(a, text.trim(), "a"); follow(q); } };
   setBusy(true);
   q.scrollIntoView({ block: "start" });
   try {
-    if (kind && kept.more[kind]) item.a = kept.more[kind];
-    else item.a = await ask(kind
-      ? `${explained()}${MORE[kind]} Answer directly in English, for a learner.`
-      : `${explained()}${earlier}Now I ask:\n<question>${label}</question>\n\nAnswer the question directly in English, for a learner, in under 120 words.`, show);
+    item.a = await ask(`${explained()}${earlier}Now I ask:\n<question>${question}</question>\n\nAnswer the question directly in English, for a learner, in under 120 words.`, show);
     show(item.a);
-    if (kind) { kept.more[kind] = item.a; keep(); }
   } catch (e) {
-    item.failed = true;
     say(a, e.message, "err");
   }
   setBusy(false);
@@ -153,12 +138,11 @@ function showNotes(text) {
 
 function setBusy(now) {
   busy = now;
-  for (const b of document.querySelectorAll("[data-kind]")) b.disabled = now || thread.some((t) => t.kind === b.dataset.kind && !t.failed);
   $("ask").querySelector("button").disabled = now || !$("question").value.trim();
 }
 
 function ready() {
-  $("more").hidden = $("ask").hidden = false;
+  $("ask").hidden = false;
   setBusy(false);
 }
 
@@ -168,7 +152,7 @@ async function start() {
   say($("line"), line);
   const before = readKept().find((a) => a.line === line);
   if (before) {
-    kept = { tr: before.tr, notes: before.notes, more: before.more || {} };
+    kept = { tr: before.tr, notes: before.notes };
     say($("tr"), kept.tr);
     showNotes(kept.notes);
     return ready();
@@ -207,7 +191,6 @@ for (const b of document.querySelectorAll("[data-say]")) {
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83zM16.5 12A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';
   b.onclick = () => b.dataset.say === "line" ? Native.say(line, "ja-JP") : kept.tr && Native.say(kept.tr, "en-US");
 }
-for (const b of document.querySelectorAll("[data-kind]")) b.onclick = () => askMore(b.textContent, b.dataset.kind);
 $("question").oninput = () => setBusy(busy);
 $("ask").onsubmit = (e) => {
   e.preventDefault();
@@ -216,7 +199,7 @@ $("ask").onsubmit = (e) => {
   $("question").value = "";
   $("question").blur();
   Native.hideKeyboard();
-  askMore(q);
+  askQuestion(q);
 };
 $("eink").onchange = () => Native.setEink($("eink").checked);
 $("keyform").onsubmit = (e) => {

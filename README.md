@@ -23,10 +23,7 @@ It is named after 吹き出し (*fukidashi*), the speech bubble. It works in any
 
 ### Go further
 
-- **Gist** sums up the line in a sentence or two.
-- **Break it down** goes through every word, particle, and ending, and traces conjugated forms back to the dictionary form.
-- **Nuance** explains the tone, the level of politeness, and the cultural background.
-- **Your own questions.** Ask anything about the line, and follow up on the answer.
+- **Your own questions.** Ask anything about the line, such as its tone or the form of a verb, and follow up on the answer.
 - **Lines are remembered.** The last 200 lines are kept on the device, so opening one again is instant and free.
 
 ### Read on an e-reader
@@ -76,7 +73,7 @@ These figures were measured in December 2026 on short lines of manga. OpenRouter
 | **Words and grammar** | About $0.0007 | About $0.70 |
 | **Both, for each new line** | Less than $0.001 | About $0.85 |
 
-**Gist**, **Break it down**, **Nuance**, and questions are only sent, and billed, when you use them.
+Each question about a line is sent, and billed, separately.
 
 ## Privacy and risks
 
