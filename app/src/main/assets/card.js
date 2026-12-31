@@ -8,8 +8,8 @@ const ROLE =
   "don't invent a scene for it. The line may have been read by OCR; if a character is clearly misread, go by the likely one and say so. ";
 const SYSTEM = ROLE + "Write plain text, with no headings, tables or Markdown.";
 /** The grammar's own form, which showDeep reads. */
-const DEEP_SYSTEM = ROLE + "Follow the form you are given exactly, with no other Markdown. " +
-  `Go by this reference; it does not list everything, but nothing you say may contradict it.\n\n<reference>\n${GRAMMAR}\n</reference>`;
+const deepSystem = () => ROLE + "Follow the form you are given exactly, with no other Markdown. " +
+  `Go by this reference; it does not list everything, some of its patterns may not be in the line, and nothing you say may contradict it.\n\n<reference>\n${reference(line)}\n</reference>`;
 /** How hard the model thinks (billed, though never shown): a translation needs next to none. */
 const TRANSLATING = "minimal";
 const EXPLAINING = "low";
@@ -118,7 +118,7 @@ async function deepDive() {
     if (!up) up = follow($("deep"));
   };
   try {
-    kept.deep = await ask(prompt, show, { limit: LONG, system: DEEP_SYSTEM });
+    kept.deep = await ask(prompt, show, { limit: LONG, system: deepSystem() });
     showDeep(kept.deep);
     keep();
   } catch (e) {
