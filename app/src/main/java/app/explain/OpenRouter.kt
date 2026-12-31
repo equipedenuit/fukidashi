@@ -7,7 +7,7 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /** An answer being written by OpenRouter; the card reads [progress] as it ticks. */
-class Answer(key: String, effort: String, system: String, prompt: String) {
+class Answer(key: String, effort: String, limit: Int, system: String, prompt: String) {
     private val text = StringBuilder()
     private var done = false
     private var error = ""
@@ -17,7 +17,7 @@ class Answer(key: String, effort: String, system: String, prompt: String) {
     init {
         thread {
             val failed = try {
-                write(key, effort, system, prompt)
+                write(key, effort, limit, system, prompt)
                 if (text.isBlank()) "The model gave no answer. Try again." else ""
             } catch (e: Refused) {
                 e.message!!
@@ -40,12 +40,12 @@ class Answer(key: String, effort: String, system: String, prompt: String) {
 
     private class Refused(message: String) : Exception(message)
 
-    private fun write(key: String, effort: String, system: String, prompt: String) {
+    private fun write(key: String, effort: String, limit: Int, system: String, prompt: String) {
         val message = { role: String, content: String -> JSONObject().put("role", role).put("content", content) }
         val body = JSONObject()
             .put("model", MODEL)
             .put("stream", true)
-            .put("max_tokens", 3000)
+            .put("max_tokens", limit)
             .put("reasoning", JSONObject().put("effort", effort).put("exclude", true))
             .put("messages", JSONArray().put(message("system", system)).put(message("user", prompt)))
         val conn = URL("${BuildConfig.API}/chat/completions").openConnection() as HttpURLConnection

@@ -95,9 +95,9 @@ class CardActivity : Activity() {
         fun saveKey(key: String) = prefs.edit().putString("key", key.trim()).apply()
 
         @JavascriptInterface
-        fun ask(effort: String, system: String, prompt: String): Int {
+        fun ask(effort: String, limit: Int, system: String, prompt: String): Int {
             val id = next.incrementAndGet()
-            answers[id] = Answer(prefs.getString("key", "").orEmpty(), effort, system, prompt)
+            answers[id] = Answer(prefs.getString("key", "").orEmpty(), effort, limit, system, prompt)
             return id
         }
 

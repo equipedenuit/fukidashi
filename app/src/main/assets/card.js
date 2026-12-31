@@ -3,13 +3,19 @@
 // The translation is asked on its own, so it's always there and always first.
 
 const $ = (id) => document.getElementById(id);
-const SYSTEM =
+const ROLE =
   "You help someone learn Japanese by reading manga and other texts in Japanese. You are given one line, without the page around it: " +
-  "don't invent a scene for it. The line may have been read by OCR; if a character is clearly misread, go by the likely one and say so. " +
-  "Write plain text, with no headings, tables or Markdown.";
+  "don't invent a scene for it. The line may have been read by OCR; if a character is clearly misread, go by the likely one and say so. ";
+const SYSTEM = ROLE + "Write plain text, with no headings, tables or Markdown.";
+/** The grammar's own form, which showDeep reads. */
+const DEEP_SYSTEM = ROLE + "Follow the form you are given exactly, with no other Markdown. " +
+  `Go by this reference; it does not list everything, but nothing you say may contradict it.\n\n<reference>\n${GRAMMAR}\n</reference>`;
 /** How hard the model thinks (billed, though never shown): a translation needs next to none. */
 const TRANSLATING = "minimal";
 const EXPLAINING = "low";
+/** The longest answers, in tokens, the hidden thinking included: OpenRouter sets their price aside. */
+const SHORT = 3000;
+const LONG = 8000;
 
 /** On an e-reader: each answer is shown once, whole, as every refresh of the screen is slow. */
 const eink = Native.eink();
@@ -17,8 +23,8 @@ document.documentElement.classList.toggle("eink", eink);
 
 const line = Native.selected().split(/\s*\n\s*/).join(" ");
 const context = `I’m reading in Japanese.\n\nThe line:\n<line>${line}</line>\n\n`;
-/** What's been answered about the line: its translation and its notes. */
-let kept = { tr: "", notes: "" };
+/** What's been answered about the line: its translation, its notes, and its grammar if that was asked for. */
+let kept = { tr: "", notes: "", deep: "" };
 /** The questions asked, with their answers. */
 const thread = [];
 let busy = false;
@@ -38,8 +44,8 @@ function keep() {
 // ---- asking --------------------------------------------------------------------------
 
 /** The whole answer to `prompt`; `onText` hears it as it's written. */
-function ask(prompt, onText, effort = EXPLAINING) {
-  const id = Native.ask(effort, SYSTEM, prompt);
+function ask(prompt, onText, { effort = EXPLAINING, limit = SHORT, system = SYSTEM } = {}) {
+  const id = Native.ask(effort, limit, system, prompt);
   return new Promise((resolve, reject) => {
     const tick = () => {
       const r = JSON.parse(Native.progress(id));
@@ -61,9 +67,9 @@ function isJapanese(text) {
 async function translate() {
   const prompt = context + "Translate the line into natural English that keeps its tone. Answer with the English translation alone: no Japanese, no reading, no note.";
   const show = (text) => { if (text && !isJapanese(text)) say($("tr"), text.trim()); };
-  let answer = await ask(prompt, show, TRANSLATING);
+  let answer = await ask(prompt, show, { effort: TRANSLATING });
   // The model sometimes gives the line back in standard Japanese: ask once more.
-  if (isJapanese(answer)) answer = await ask(`${prompt} The answer must be written in English.`, show, TRANSLATING);
+  if (isJapanese(answer)) answer = await ask(`${prompt} The answer must be written in English.`, show, { effort: TRANSLATING });
   if (isJapanese(answer)) throw new Error("The model did not translate the line. Try again.");
   say($("tr"), answer);
   kept.tr = answer;
@@ -78,8 +84,53 @@ async function explain() {
   showNotes(kept.notes);
 }
 
+/** Every grammar point of the line, taken apart. Asked for with the button, then kept with the line. */
+async function deepDive() {
+  if (busy) return;
+  const prompt = context +
+    "Explain in depth, in English, how each grammar point of the line works: every conjugation or auxiliary, and every pattern or particle whose use " +
+    "is worth explaining. A pattern made of several parts, such as なきゃよかった or んじゃないかと思う, is one point. Leave out plain vocabulary, and particles in their most basic use. Take the points in the order of the line, without repeating one.\n\n" +
+    "Write each point in exactly this form:\n" +
+    "# the form as it is in the line: the name of the grammar point\n" +
+    "1. dictionary form: meaning\n" +
+    "2. how the next form is made, as A + B → C: what it means, and the rule that makes it\n" +
+    "(as many numbered steps as it takes to reach the form in the line; for a pattern, what it attaches to and in which form)\n" +
+    "= Two to four short sentences: what the point does in this line, why this form was chosen, its nuance, and anything left out or inverted. " +
+    "Name a similar form it could be confused with, if there is one.\n" +
+    "- a short, natural Japanese sentence using the same point | its English translation\n" +
+    "- a second one | its English translation\n\n" +
+    "For example, a point can begin like this:\n" +
+    "# 頼まれた: passive, past\n" +
+    "1. 頼む: to ask, to request\n" +
+    "2. 頼ま + れる → 頼まれる: to be asked. For a godan verb, the final u sound becomes a (む → ま), then れる is added.\n" +
+    "3. 頼まれる → 頼まれた: was asked. る becomes た.\n\n" +
+    "Be exact: give only rules and origins you are sure of, as a good textbook states them, and leave out any you are not. Each numbered step must be a real form. " +
+    "Say what an inversion or an omission really goes with, by giving the usual order or the full form in Japanese. " +
+    "Use plain words a learner knows, not linguists' terms, and only examples a native speaker would say, each with the same point in it.\n\n" +
+    "Write nothing before the first point or after the last. If the line has no grammar to explain, say so in one sentence instead.";
+  $("dive").hidden = true;
+  setBusy(true);
+  showDeep("");
+  // The grammar comes up to the top of the card once there's enough of it, then the scroll is the reader's.
+  let up = false;
+  const show = (text) => {
+    showDeep(text);
+    if (!up) up = follow($("deep"));
+  };
+  try {
+    kept.deep = await ask(prompt, show, { limit: LONG, system: DEEP_SYSTEM });
+    showDeep(kept.deep);
+    keep();
+  } catch (e) {
+    $("deep").textContent = "";
+    add($("deep"), "p", "err", e.message);
+    $("dive").hidden = false;
+  }
+  setBusy(false);
+}
+
 /** The line and its explanation, for a question about them. */
-const explained = () => `${context}You explained the line to me like this:\n<explanation>\n${kept.tr}\n${kept.notes}\n</explanation>\n\n`;
+const explained = () => `${context}You explained the line to me like this:\n<explanation>\n${kept.tr}\n${kept.notes}\n${kept.deep}\n</explanation>\n\n`;
 
 async function askQuestion(question) {
   if (busy) return;
@@ -115,10 +166,11 @@ function say(el, text, className) {
   el.textContent = text;
 }
 
-/** Keeps an answer in view as it's written, without pushing its question off the top. */
+/** Keeps an answer in view as it's written, without pushing its question off the top. Says whether that's at the top. */
 function follow(q) {
   const top = q.offsetTop - $("scroll").offsetTop - 8;
   $("scroll").scrollTop = Math.min(top, $("scroll").scrollHeight);
+  return $("scroll").scrollTop >= top - 1;
 }
 
 /** "term (reading): note" lines. */
@@ -136,13 +188,48 @@ function showNotes(text) {
   }
 }
 
+/** The grammar points, in the form deepDive asks for: "# title", "1. step", "= how it works here", "- example | translation". */
+function showDeep(text) {
+  const box = $("deep");
+  box.textContent = "";
+  const rows = text.split("\n").map((r) => r.trim().replace(/\*/g, "")).filter(Boolean);
+  if (!rows.length) return void add(box, "p", "wait", "Explaining…");
+  let last = "";
+  for (const row of rows) {
+    const [, mark, said] = /^(#+|\d+\.|=|[-•])\s*(.*)$/.exec(row) || [, "", row];
+    const kind = !mark ? "" : mark[0] === "#" ? "point" : mark === "=" ? "here" : /\d/.test(mark) ? "step" : "example";
+    if (kind !== last && kind === "step") add(box, "h3", "", "How it is built");
+    if (kind !== last && kind === "here") add(box, "h3", "", "How it works here");
+    if (kind !== last && kind === "example") add(box, "h3", "", "Examples");
+    last = kind;
+    if (kind === "point") {
+      add(box, "h2", "", said.replace(/^\d+\.\s*/, ""));
+    } else if (kind === "step") {
+      // The form, then what it means and why.
+      const m = /^(.{1,60}?)\s*(?::\s+|：\s*)(.+)$/.exec(said);
+      const p = add(box, "p", "step", "");
+      if (m) add(p, "b", "", `${mark} ${m[1]}`).lang = "ja";
+      add(p, "span", "", m ? m[2] : `${mark} ${said}`);
+    } else if (kind === "example") {
+      const [ja, en] = said.split(/\s*[|｜]\s*/);
+      const p = add(box, "p", "example", "");
+      add(p, "b", "", ja).lang = "ja";
+      if (en) add(p, "span", "", en);
+    } else {
+      add(box, "p", "", said);
+    }
+  }
+}
+
 function setBusy(now) {
   busy = now;
+  $("dive").disabled = now;
   $("ask").querySelector("button").disabled = now || !$("question").value.trim();
 }
 
 function ready() {
   $("ask").hidden = false;
+  $("dive").hidden = !!kept.deep;
   setBusy(false);
 }
 
@@ -152,9 +239,10 @@ async function start() {
   say($("line"), line);
   const before = readKept().find((a) => a.line === line);
   if (before) {
-    kept = { tr: before.tr, notes: before.notes };
+    kept = { tr: before.tr, notes: before.notes, deep: before.deep || "" };
     say($("tr"), kept.tr);
     showNotes(kept.notes);
+    if (kept.deep) showDeep(kept.deep);
     return ready();
   }
   say($("tr"), "…");
@@ -191,6 +279,7 @@ for (const b of document.querySelectorAll("[data-say]")) {
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83zM16.5 12A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';
   b.onclick = () => b.dataset.say === "line" ? Native.say(line, "ja-JP") : kept.tr && Native.say(kept.tr, "en-US");
 }
+$("dive").onclick = deepDive;
 $("question").oninput = () => setBusy(busy);
 $("ask").onsubmit = (e) => {
   e.preventDefault();

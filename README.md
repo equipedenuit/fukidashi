@@ -23,6 +23,11 @@ It is named after 吹き出し (*fukidashi*), the speech bubble. It works in any
 
 ### Go further
 
+<p align="center">
+  <img src="docs/screenshots/deepdive.jpg" alt="Grammar Deep Dive, with the steps that build a form" width="300">
+</p>
+
+- **Grammar Deep Dive.** One button takes each grammar point of the line apart: how the form is built, step by step, what it does in this line, and two more examples.
 - **Your own questions.** Ask anything about the line, such as its tone or the form of a verb, and follow up on the answer.
 - **Lines are remembered.** The last 200 lines are kept on the device, so opening one again is instant and free.
 
@@ -72,6 +77,7 @@ These figures were measured in December 2026 on short lines of manga. OpenRouter
 | **Translation** | About $0.00015 | About $0.15 |
 | **Words and grammar** | About $0.0007 | About $0.70 |
 | **Both, for each new line** | Less than $0.001 | About $0.85 |
+| **Grammar Deep Dive**, only when you press the button | About $0.004 | About $4 |
 
 Each question about a line is sent, and billed, separately.
 
@@ -81,7 +87,7 @@ Your key and the last 200 lines stay on the device, unencrypted, in the private 
 
 | Feature | Service | What it receives |
 |---|---|---|
-| Translations, explanations, and questions | OpenRouter, then Google | The selected text and your questions |
+| Translations, explanations, deep dives, and questions | OpenRouter, then Google | The selected text and your questions |
 | Listening | The text-to-speech engine of the device | The line or its translation |
 
 Keep in mind:

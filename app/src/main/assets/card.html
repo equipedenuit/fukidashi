@@ -25,6 +25,12 @@
   dt { margin-top: 14px; font-size: 17px; font-weight: 500; }
   dd, .a { font-size: 15px; color: var(--soft); }
   dd.solo { margin-top: 14px; }
+  #dive { display: block; margin: 20px auto 0; }
+  h2 { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--quiet); font-size: 18px; font-weight: 500; line-height: 1.4; }
+  h3 { margin: 14px 0 0; font-size: 14px; font-weight: 500; color: var(--accent); }
+  #deep p { margin-top: 6px; font-size: 15px; color: var(--soft); overflow-wrap: anywhere; }
+  #deep .err { color: #ffb4a8; }
+  #deep b { display: block; font-size: 16px; font-weight: 500; color: var(--ink); }
   .q { margin-top: 20px; color: var(--accent); font-weight: 500; }
   .a { white-space: pre-line; margin-top: 4px; color: var(--ink); }
   .wait { color: var(--soft); font-size: 15px; }
@@ -48,7 +54,10 @@
   .eink *, .eink *::before, .eink *::after { animation: none !important; transition: none !important; }
   .eink .card { max-height: 92%; border-width: 2px; border-radius: 16px; }
   .eink .line, .eink .tr { font-size: 23px; }
-  .eink .tr, .eink dt, .eink .q { font-weight: 700; }
+  .eink .tr, .eink dt, .eink .q, .eink h2, .eink h3, .eink #deep b { font-weight: 700; }
+  .eink h2 { border-top-width: 2px; font-size: 20px; }
+  .eink h3 { font-size: 16px; }
+  .eink #deep p, .eink #deep b { font-size: 17px; color: #000; }
   .eink dd, .eink .a, .eink .wait, .eink .err { font-size: 17px; color: #000; }
   .eink .pill, .eink input:not([type=checkbox]) { background: #fff; color: #000; border: 2px solid #000; }
   .eink input::placeholder { color: #444; }
@@ -68,6 +77,8 @@
       <p class="tr" id="tr"></p>
       <hr>
       <div id="notes"></div>
+      <button id="dive" class="pill" hidden>Grammar Deep Dive</button>
+      <div id="deep"></div>
       <div id="thread"></div>
     </div>
     <p id="setup" class="wait" hidden></p>
@@ -76,5 +87,6 @@
 <form id="ask" hidden><input id="question" placeholder="Ask about this line" aria-label="Question" enterkeyhint="send" autocomplete="off"><button class="pill main">Ask</button></form>
 <form id="keyform" hidden><input id="key" type="password" placeholder="OpenRouter API key" aria-label="OpenRouter API key" autocomplete="off"><button class="pill main">Save</button></form>
 </section>
+<script src="grammar.js"></script>
 <script src="card.js"></script>
 </html>
