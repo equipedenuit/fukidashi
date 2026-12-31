@@ -17,8 +17,8 @@ android {
         applicationId = "app.explain" // the first name: kept so that updates install over the app
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.11"
+        versionCode = 13
+        versionName = "1.12"
         buildConfigField("String", "API", "\"$api\"")
         manifestPlaceholders["cleartext"] = api.startsWith("http:").toString()
     }

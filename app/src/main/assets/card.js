@@ -104,7 +104,7 @@ async function deepDive() {
     "1. 頼む: to ask, to request\n" +
     "2. 頼ま + れる → 頼まれる: to be asked. For a godan verb, the final u sound becomes a (む → ま), then れる is added.\n" +
     "3. 頼まれる → 頼まれた: was asked. る becomes た.\n\n" +
-    "Be exact: give only rules and origins you are sure of, as a good textbook states them, and leave out any you are not. Each numbered step must be a real form. " +
+    "Be exact: state rules as a good textbook does, and leave out any you are not sure of. Do not say where a word or an ending comes from unless the reference does. Each numbered step must be a real form. " +
     "Say what an inversion or an omission really goes with, by giving the usual order or the full form in Japanese. " +
     "Use plain words a learner knows, not linguists' terms, and only examples a native speaker would say, each with the same point in it.\n\n" +
     "Write nothing before the first point or after the last. If the line has no grammar to explain, say so in one sentence instead.";
