@@ -266,17 +266,22 @@ function setup() {
     : "Enter an OpenRouter API key. It is stored only on this device.");
 }
 
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const COPY = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>');
+const LISTEN = svg('<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>');
+const DONE = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 for (const b of document.querySelectorAll("[data-copy]")) {
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>';
+  b.innerHTML = COPY;
   b.onclick = () => {
     if (b.dataset.copy === "tr" && !kept.tr) return;
     Native.copy(b.dataset.copy === "line" ? line : kept.tr);
+    b.innerHTML = DONE;
     b.classList.add("did");
-    setTimeout(() => b.classList.remove("did"), 600);
+    setTimeout(() => { b.innerHTML = COPY; b.classList.remove("did"); }, 1200);
   };
 }
 for (const b of document.querySelectorAll("[data-say]")) {
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83zM16.5 12A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';
+  b.innerHTML = LISTEN;
   b.onclick = () => b.dataset.say === "line" ? Native.say(line, "ja-JP") : kept.tr && Native.say(kept.tr, "en-US");
 }
 $("dive").onclick = deepDive;
