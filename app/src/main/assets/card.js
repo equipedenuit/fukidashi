@@ -234,7 +234,7 @@ function ready() {
 }
 
 async function start() {
-  $("setup").hidden = $("einkrow").hidden = $("keyform").hidden = true;
+  $("settings").hidden = true;
   $("answer").hidden = false;
   say($("line"), line);
   const before = readKept().find((a) => a.line === line);
@@ -248,7 +248,7 @@ async function start() {
   say($("tr"), "…");
   showNotes("");
   const [tr, notes] = await Promise.allSettled([
-    translate().catch((e) => { say($("tr"), e.message, "err"); throw e; }),
+    translate().catch((e) => { say($("tr"), e.message, "tr err"); throw e; }),
     explain().catch((e) => { $("notes").textContent = ""; add($("notes"), "p", "err", e.message); throw e; }),
   ]);
   if (tr.status === "fulfilled" && notes.status === "fulfilled") {
@@ -259,7 +259,7 @@ async function start() {
 
 function setup() {
   $("answer").hidden = true;
-  $("setup").hidden = $("einkrow").hidden = $("keyform").hidden = false;
+  $("settings").hidden = false;
   $("eink").checked = eink;
   say($("setup"), Native.hasKey()
     ? "Select Japanese text in any app, then choose Fukidashi in the menu. To change the OpenRouter API key, enter another one below."

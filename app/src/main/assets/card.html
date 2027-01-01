@@ -5,54 +5,72 @@
 <title>Fukidashi</title>
 <style>
   @font-face { font-family: "Instrument Sans"; src: url("instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Shippori Mincho"; src: url("shippori-mincho-bold.woff2") format("woff2"); font-weight: 400 900; }
   /* Shared with Mimizuku, Terebi, and Hitaru: change them in all four. */
   :root { color-scheme: light; --bg: #ffffff; --surface: #f4f4f4; --sunk: #e9e9e9; --off: #b4b4b4; --ink: #111111; --ink-2: #555555; --ink-3: #6b6b6b; --line: #ebebeb;
-    --accent: #c2410c; --on-accent: #ffffff; --tint: #f6e5d6; --on-tint: #7a2e0b; --bad: #b42318; }
+    --accent: #c2410c; --on-accent: #ffffff; --tint: #f6e5d6; --on-tint: #7a2e0b; --sheet: #ffffff; --on-sheet: #f4f4f4; --on-band: rgba(255, 255, 255, .16); --bad: #b42318; }
   @media (prefers-color-scheme: dark) {
     :root { color-scheme: dark; --bg: #121212; --surface: #1e1e1e; --sunk: #2a2a2a; --off: #5c5c5c; --ink: #f5f5f5; --ink-2: #b0b0b0; --ink-3: #8f8f8f; --line: #2a2a2a;
-      --accent: #f0915a; --on-accent: #1c1b1a; --tint: #4a2a17; --on-tint: #f3d6bd; --bad: #ff8a7a; }
+      --accent: #f0915a; --on-accent: #1c1b1a; --tint: #4a2a17; --on-tint: #f3d6bd; --sheet: #1e1e1e; --on-sheet: #2a2a2a; --on-band: rgba(28, 27, 26, .14); --bad: #ff8a7a; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; background: transparent; }
-  body { display: flex; flex-direction: column; padding: 16px; color: var(--ink); font: 400 16px/1.5 "Instrument Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+  body { display: flex; flex-direction: column; padding: 16px; color: var(--ink); font: 400 15px/1.5 "Instrument Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
   [hidden] { display: none !important; }
-  [lang=ja] { font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
-  .card { flex: 0 1 auto; min-height: 0; max-height: 80%; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-  h1 { flex: none; margin: 0; padding: 16px 16px 6px; font-size: 17px; font-weight: 700; line-height: 1.3; }
-  .scroll { overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 22px; }
-  .head { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
-  .head span { flex: 1; }
-  .head button { width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; background: none; border: 0; color: inherit; }
-  .head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .head button.did { color: var(--accent); }
+  [lang=ja] { font-family: "Shippori Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif; }
   p, dl, dd { margin: 0; }
-  .line, .tr { font-size: 22px; line-height: 1.4; overflow-wrap: anywhere; }
-  .tr { font-weight: 500; }
-  hr { height: 1px; margin: 16px 0 8px; background: var(--line); border: 0; }
-  dt { margin-top: 14px; font-size: 17px; font-weight: 600; }
-  dd, .a { font-size: 15px; color: var(--ink-2); }
+  button, input { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card { flex: 0 1 auto; min-height: 0; max-height: 80%; display: flex; flex-direction: column; background: var(--sheet); --surface: var(--on-sheet); border-radius: 18px; overflow: hidden; }
+  .scroll { overflow-y: auto; overscroll-behavior: contain; }
+  /* The line, as the current line in the players: in the letters of a book, on apricot. */
+  .read { padding: 16px 16px 2px; background: var(--tint); color: var(--on-tint); }
+  .line { font-size: 22px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
+  .said { padding: 16px 16px 2px; }
+  .tr { font-size: 18px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .tools { display: flex; margin-left: -12px; }
+  .tools button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; color: inherit; }
+  .said .tools { color: var(--ink-2); }
+  .tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tools button.did { color: var(--accent); }
+  .about { margin: 0 16px; padding: 2px 0 20px; border-top: 1px solid var(--line); }
+  dt { margin-top: 14px; font-size: 17px; font-weight: 700; line-height: 1.4; }
+  dd { margin-top: 2px; font-size: 15px; color: var(--ink-2); }
   dd.solo { margin-top: 14px; }
   #dive { display: block; width: 100%; margin: 20px 0 0; }
   h2 { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 17px; font-weight: 700; line-height: 1.4; }
-  h3 { margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--accent); }
+  h3 { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
   #deep p { margin-top: 6px; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
   #deep .err { color: var(--bad); }
-  #deep b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
-  .q { margin-top: 20px; color: var(--accent); font-weight: 600; }
-  .a { white-space: pre-line; margin-top: 4px; color: var(--ink); }
-  .wait { color: var(--ink-2); font-size: 15px; }
-  .err { color: var(--bad); font-size: 15px; }
-  .pill { height: 44px; padding: 0 17px; border: 0; border-radius: 10px; font-family: inherit; font-size: 14.5px; font-weight: 600; background: var(--surface); color: var(--ink); }
-  .pill:disabled { opacity: .42; }
-  form { flex: none; display: flex; padding: 12px 16px 16px; }
-  #ask { border-top: 1px solid var(--line); }
-  /* A margin, not gap: an e-reader's WebView can be too old for it. */
-  form .pill { margin-left: 8px; }
-  input { flex: 1; min-width: 0; height: 44px; padding: 0 13px; border: 1px solid transparent; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
-  input:focus { border-color: var(--accent); }
-  input::placeholder { color: var(--ink-3); }
+  #deep b { display: block; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+  .q { margin-top: 20px; padding: 10px 14px; border-radius: 14px; background: var(--surface); font-weight: 600; }
+  .a { white-space: pre-line; margin-top: 8px; }
+  .wait { color: var(--ink-2); }
+  .err { color: var(--bad); }
+  .tr.err, .tr.wait { font-size: 15px; font-weight: 400; }
+  .btn { height: 44px; padding: 0 17px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; background: var(--surface); color: var(--ink); }
+  .btn:disabled { opacity: .42; }
   .main { background: var(--accent); color: var(--on-accent); }
-  .switch { display: flex; align-items: center; margin-top: 14px; padding: 13px 18px; border-radius: 14px; background: var(--surface); }
+  form { flex: none; display: flex; }
+  /* A margin, not gap: an e-reader's WebView can be too old for it. */
+  form .btn { margin-left: 8px; }
+  input { flex: 1; min-width: 0; height: 44px; padding: 0 13px; border: 1px solid transparent; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font-size: 15px; }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--ink-3); opacity: 1; }
+  /* The band across the foot of the card, like the controls of the players. */
+  #ask { padding: 12px 16px; background: var(--accent); color: var(--on-accent); }
+  #ask input { background: var(--on-band); color: inherit; caret-color: currentColor; }
+  #ask input:focus { border-color: currentColor; }
+  #ask input::placeholder { color: inherit; }
+  #ask .btn { background: var(--bg); color: var(--accent); }
+  #ask .btn:disabled { opacity: .5; }
+  /* The app opened from its icon: its settings. */
+  .set { padding: 16px 16px 20px; }
+  .set h1 { display: flex; align-items: center; min-height: 44px; margin: 0 0 14px; font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .set h1 img { width: 44px; height: 44px; margin-right: 8px; }
+  .set p { color: var(--ink-2); }
+  .set h4 { margin: 26px 0 10px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .switch { display: flex; align-items: center; padding: 13px 18px; border-radius: 14px; background: var(--surface); }
   .switch span { flex: 1; padding-right: 16px; font-size: 15px; font-weight: 600; line-height: 1.35; }
   .switch small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
   /* On or off: the same switch in Mimizuku, Terebi, and Hitaru. */
@@ -60,49 +78,63 @@
   .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
   .switch input:checked { background: var(--accent); }
   .switch input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+  /* One easing for everything that moves. The card itself comes in with the animation of its window. */
+  .btn, .tools button { transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+  .btn:active:not(:disabled), .tools button:active { transform: scale(.94); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
   /* E-ink: black on white, outlines instead of grays, nothing that moves. */
-  .eink { color-scheme: light; --bg: #fff; --surface: #fff; --sunk: #fff; --ink: #000; --ink-2: #000; --ink-3: #444; --line: #000; --accent: #000; --on-accent: #fff; --bad: #000; }
-  .eink *, .eink *::before, .eink *::after { animation: none !important; transition: none !important; }
-  .eink .card { max-height: 92%; border-width: 2px; }
-  .eink .line, .eink .tr { font-size: 23px; }
-  .eink .tr, .eink dt, .eink .q, .eink h2, .eink h3, .eink #deep b { font-weight: 700; }
-  .eink h2 { border-top-width: 2px; font-size: 20px; }
-  .eink h3 { font-size: 16px; }
-  .eink #deep p, .eink #deep b { font-size: 17px; color: #000; }
-  .eink dd, .eink .a, .eink .wait, .eink .err { font-size: 17px; color: #000; }
-  .eink .pill, .eink input:not([type=checkbox]) { background: #fff; color: #000; border: 2px solid #000; }
-  .eink .switch { border: 2px solid #000; }
+  .eink { color-scheme: light; --bg: #fff; --sheet: #fff; --on-sheet: #fff; --surface: #fff; --sunk: #fff; --tint: #fff; --on-tint: #000; --on-band: #000; --ink: #000; --ink-2: #000; --ink-3: #444; --line: #000; --accent: #000; --on-accent: #fff; --bad: #000; }
+  .eink *, .eink *::before, .eink *::after { animation: none !important; transition: none !important; transform: none; }
+  .eink .card { max-height: 92%; border: 2px solid #000; }
+  .eink .read { border-bottom: 2px solid #000; }
+  .eink .line { font-size: 24px; }
+  .eink .tr { font-size: 20px; font-weight: 700; }
+  .eink .q, .eink h3 { font-weight: 700; }
+  .eink .about, .eink h2 { border-top-width: 2px; }
+  .eink h2 { font-size: 20px; }
+  .eink h3 { font-size: 15px; }
+  .eink #deep p, .eink #deep b, .eink dd, .eink .a, .eink .wait, .eink .err { font-size: 17px; }
+  .eink .btn, .eink .q, .eink .switch, .eink #keyform input { border: 2px solid #000; }
+  .eink #ask input { border: 2px solid #fff; }
+  .eink #ask .btn { border: 0; }
   .eink .switch input { border: 2px solid #000; background: #fff; }
   .eink .switch input::after { top: 4px; left: 4px; width: 14px; height: 14px; background: #000; }
   .eink .switch input:checked { background: #000; }
   .eink .switch input:checked::after { transform: translateX(18px); background: #fff; }
-  .eink input::placeholder { color: #444; }
-  .eink .main { background: #000; color: #fff; }
-  .eink .pill:disabled { opacity: 1; background: #fff; color: #777; border: 2px dashed #777; }
-  .eink .head button.did { opacity: 1; background: #000; color: #fff; border-radius: 10px; }
+  .eink .btn:disabled { opacity: 1; background: #fff; color: #777; border: 2px dashed #777; }
+  .eink #ask .btn:disabled { border: 0; }
+  .eink .tools button.did { background: #000; color: #fff; }
 </style>
 
 <section class="card" id="card">
-  <h1>Fukidashi</h1>
   <div class="scroll" id="scroll">
     <div id="answer" hidden>
-      <div class="head"><span>Japanese</span><button data-copy="line" aria-label="Copy the Japanese text"></button><button data-say="line" aria-label="Listen to the Japanese text"></button></div>
-      <p class="line" id="line" lang="ja"></p>
-      <hr>
-      <div class="head"><span>English</span><button data-copy="tr" aria-label="Copy the translation"></button><button data-say="tr" aria-label="Listen to the translation"></button></div>
-      <p class="tr" id="tr"></p>
-      <hr>
-      <div id="notes"></div>
-      <button id="dive" class="pill" hidden>Grammar Deep Dive</button>
-      <div id="deep"></div>
-      <div id="thread"></div>
+      <div class="read">
+        <p class="line" id="line" lang="ja"></p>
+        <div class="tools"><button data-copy="line" aria-label="Copy the Japanese text"></button><button data-say="line" aria-label="Listen to the Japanese text"></button></div>
+      </div>
+      <div class="said">
+        <p class="tr" id="tr"></p>
+        <div class="tools"><button data-copy="tr" aria-label="Copy the translation"></button><button data-say="tr" aria-label="Listen to the translation"></button></div>
+      </div>
+      <div class="about">
+        <div id="notes"></div>
+        <button id="dive" class="btn" hidden>Grammar Deep Dive</button>
+        <div id="deep"></div>
+        <div id="thread"></div>
+      </div>
     </div>
-    <p id="setup" class="wait" hidden></p>
-    <label id="einkrow" class="switch" hidden><span>E-ink mode<small>Black on white, without animations.</small></span><input type="checkbox" role="switch" id="eink"></label>
+    <div id="settings" class="set" hidden>
+      <h1><img src="logo.png" alt="">Fukidashi</h1>
+      <p id="setup"></p>
+      <h4>OpenRouter</h4>
+      <form id="keyform"><input id="key" type="password" placeholder="API key" aria-label="OpenRouter API key" autocomplete="off"><button class="btn main">Save</button></form>
+      <h4>Display</h4>
+      <label class="switch"><span>E-ink mode<small>Black on white, without animations.</small></span><input type="checkbox" role="switch" id="eink"></label>
+    </div>
   </div>
-<form id="ask" hidden><input id="question" placeholder="Ask about this line" aria-label="Question" enterkeyhint="send" autocomplete="off"><button class="pill main">Ask</button></form>
-<form id="keyform" hidden><input id="key" type="password" placeholder="OpenRouter API key" aria-label="OpenRouter API key" autocomplete="off"><button class="pill main">Save</button></form>
+<form id="ask" hidden><input id="question" placeholder="Ask about this line" aria-label="Question" enterkeyhint="send" autocomplete="off"><button class="btn">Ask</button></form>
 </section>
 <script src="grammar.js"></script>
 <script src="card.js"></script>
